@@ -135,7 +135,10 @@
 
     var fromHash = (location.hash || '').replace('#', '');
     var known = ['brands', 'trials', 'incidents', 'podcasts'].indexOf(fromHash) > -1;
-    activateTab(known ? fromHash : 'brands', { hash: false });
+    // ?q=검색어 로 들어오면 브랜드 탭에서 그 검색 결과를 바로 보여 준다.
+    var initialQuery = initialBrandQuery();
+    if (initialQuery) applyBrandQuery(initialQuery);
+    activateTab(initialQuery || !known ? 'brands' : fromHash, { hash: false });
 
     document.documentElement.classList.add('is-ready');
   }
@@ -779,6 +782,22 @@
   }
 
   /* ------------------------------------------------------------------ search */
+  function initialBrandQuery() {
+    var raw = '';
+    try {
+      raw = new URLSearchParams(location.search).get('q') || '';
+    } catch (err) { raw = ''; }
+    return String(raw).trim().slice(0, 60);
+  }
+
+  function applyBrandQuery(query) {
+    var input = $('#brand-search');
+    state.brandQuery = query;
+    state.brandCat = 'all';
+    if (input) input.value = query;
+    renderBrands();
+  }
+
   function bindSearch() {
     var input = $('#brand-search');
     var clear = $('#search-clear');
