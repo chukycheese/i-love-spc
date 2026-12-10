@@ -16,6 +16,17 @@ npm install
 npm run dev
 ```
 
+## 검색·AI 크롤러 대응 (SEO / AEO)
+- `index.html`의 `<head>`: `canonical`, Open Graph·Twitter 카드, JSON-LD
+  (`WebSite` + `CollectionPage` + `Dataset`) — 사이트 데이터와 같은 값을 씁니다.
+- `/sitemap.xml`, `/llms.txt`: `tools/build_seo.py`가 `data/spc-data.json`에서 생성합니다.
+- `/robots.txt`: 검색 엔진(Googlebot·Yeti·Daum·Bingbot)과 AI 크롤러(GPTBot·ClaudeBot·
+  PerplexityBot·Google-Extended)를 허용하고 `Sitemap:` 줄을 둡니다.
+- `/assets/og.png`: OG 이미지(1200×630). `python3 tools/build_og.py`로 다시 만듭니다(Playwright).
+- 검사: `npm run seo` (= `python3 tools/seo_check.py`), 동작·레이아웃은 `python3 tools/qa.py`.
+
+`?q=검색어`로 들어오면 브랜드 탭에서 그 검색 결과를 바로 보여 줍니다(공유 링크·SearchAction 대상).
+
 ## 배포
 `main` 브랜치에 푸시하면 GitHub Actions가 Cloudflare Workers로 자동 배포합니다.
 
@@ -31,3 +42,4 @@ npm run dev
    (시크릿이 없으면 배포 단계만 건너뜁니다.)
 
 로컬에서 배포 결과물을 만들려면 `npm run build`를 실행하세요.
+(데이터 채움 → 사이트맵·llms.txt 생성 → 인라인 배포본 생성 순서입니다.)

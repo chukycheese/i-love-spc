@@ -8,6 +8,8 @@
 import pathlib
 import shutil
 
+import build_seo
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 ASSETS = ("css/style.css", "js/app.js", "data/spc-data.js", "data/spc-data.json")
@@ -23,7 +25,10 @@ html = html.replace(
     "<script>\n" + data_js + "\n</script>\n<script>\n" + app_js + "\n</script>",
 )
 # 인라인 파일에서는 상대 경로 fetch가 필요 없다.
-assert "spc-data.js" not in html.split("<body>")[0], "inline failed"
+# (JSON-LD의 data/spc-data.json URL과 헷갈리지 않도록 src 패턴으로 정확히 검사한다.)
+head = html.split("<body>")[0]
+assert '<script src="data/spc-data.js"' not in head, "inline failed: data script still linked"
+assert '<script src="js/app.js"' not in head, "inline failed: app script still linked"
 
 OUTS = (ROOT / "standalone.html", PUBLIC / "index.html")
 for out in OUTS:
@@ -36,3 +41,6 @@ for rel in ASSETS:
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, dst)
     print("synced", rel)
+
+# 배포본과 함께 검색·AI 크롤러용 파일도 데이터에서 다시 만든다.
+build_seo.main()

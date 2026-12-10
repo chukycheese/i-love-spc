@@ -2,6 +2,7 @@
 """동작·레이아웃 QA. python3 tools/qa.py (LD_LIBRARY_PATH 필요할 수 있음)"""
 import pathlib
 import sys
+from urllib.parse import quote
 
 from playwright.sync_api import sync_playwright
 
@@ -105,6 +106,20 @@ def main() -> int:
             problems.append("collapse all failed")
 
         page.close()
+
+        # ?q= 공유 검색 링크 (SearchAction 대상 URL)
+        q_page = browser.new_page(viewport={"width": 390, "height": 844})
+        q_page.goto(URL + "?q=" + quote("ㅅㅇㅋㅅ"), wait_until="load")
+        q_page.wait_for_function("document.documentElement.classList.contains('is-ready')")
+        q_names = q_page.eval_on_selector_all(".brand h3", "els => els.map(e => e.textContent)")
+        print(f"?q= shared search -> {q_names}")
+        if q_names != ["쉐이크쉑"]:
+            problems.append(f"?q= search: {q_names} != ['쉐이크쉑']")
+        if q_page.input_value("#brand-search") != "ㅅㅇㅋㅅ":
+            problems.append("?q= did not fill the search box: " + q_page.input_value("#brand-search"))
+        if q_page.get_attribute('.tab[aria-selected="true"]', "data-tab") != "brands":
+            problems.append("?q= did not open the brands tab")
+        q_page.close()
 
         # 반응형 폭 점검
         for width in WIDTHS:
