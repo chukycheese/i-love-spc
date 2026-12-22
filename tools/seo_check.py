@@ -264,6 +264,24 @@ def main() -> int:
         check(canonical in built_html and '"@context": "https://schema.org"' in built_html,
               "built page keeps canonical and JSON-LD")
         check(og_image in built_html, "built page keeps og:image")
+
+    print("\n[9] <noscript> 요약 · .hero__receipt 동기화")
+    noscript_match = re.search(r"<noscript>(.*?)</noscript>", html, flags=re.S | re.I)
+    check(bool(noscript_match), "<noscript> block exists in index.html")
+    if noscript_match:
+        ns = noscript_match.group(1)
+        check('href="llms.txt"' in ns, "<noscript> links to llms.txt")
+        check('href="sitemap.xml"' in ns, "<noscript> links to sitemap.xml")
+        check('href="data/spc-data.json"' in ns, "<noscript> links to data/spc-data.json")
+        check(all(t["short"] in ns for t in DATA["trials"]), "<noscript> summarizes all trials")
+        check(all(i["title"] in ns for i in DATA["incidents"]), "<noscript> summarizes all incidents")
+        check(all(b["name"] in ns for b in DATA["brands"]), "<noscript> lists all brands")
+    check(build_seo.build_noscript(DATA) in html, "<noscript> matches build_seo.py output (not stale)")
+    check(build_seo.build_hero_receipt(DATA) in html, ".hero__receipt matches build_seo.py output (not stale)")
+    if built.is_file():
+        check(build_seo.build_noscript(DATA) in built_html, "built page keeps synced <noscript>")
+        check(build_seo.build_hero_receipt(DATA) in built_html, "built page keeps synced .hero__receipt")
+
     app_js = (ROOT / "js" / "app.js").read_text(encoding="utf-8")
     check("URLSearchParams(location.search)" in app_js and "get('q')" in app_js,
           "app.js honours the ?q= search parameter")

@@ -8,7 +8,7 @@
 - 사이트: https://i-love-spc.inkstone.workers.dev/
 - 사이트맵: https://i-love-spc.inkstone.workers.dev/sitemap.xml
 - 원본 데이터(JSON): https://i-love-spc.inkstone.workers.dev/data/spc-data.json
-- 데이터 기준일: 2026-11-12 (최종 갱신 2026-11-12T07:35:00+09:00)
+- 데이터 기준일: 2026-12-21 (최종 갱신 2026-12-21T18:00:00+09:00)
 - 언어: 한국어 (ko-KR)
 - 성격: 비공식 · 비영리 기록 정리. 각 항목에 출처 링크 표기
 
