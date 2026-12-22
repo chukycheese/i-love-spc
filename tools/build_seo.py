@@ -9,9 +9,11 @@
 """
 import json
 import pathlib
+import re
 from xml.sax.saxutils import escape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+INDEX_HTML = ROOT / "index.html"
 DATA_JSON = ROOT / "data" / "spc-data.json"
 PUBLIC = ROOT / "public"
 SITE = "https://i-love-spc.inkstone.workers.dev"
@@ -137,8 +139,100 @@ def build_llms(data: dict) -> str:
     return "\n".join(lines)
 
 
+def _format_dot_date(iso_date: str) -> str:
+    parts = iso_date.split("-")
+    if len(parts) == 3:
+        return f"{int(parts[0])}. {int(parts[1])}. {int(parts[2])}."
+    return iso_date
+
+
+def build_hero_receipt(data: dict) -> str:
+    summary = data["summary"]
+    union_trial = next((t for t in data["trials"] if t.get("id") == "union"), {})
+    hearings = (union_trial.get("progress") or {}).get("hearings")
+    hearings_label = f"{hearings}회" if hearings is not None else "-"
+    sub_date = _format_dot_date(data["meta"]["asOf"])
+
+    return (
+        '<aside class="hero__receipt" aria-hidden="true">\n'
+        '      <div class="receipt">\n'
+        '        <p class="receipt__brand">SPC GROUP · HAPPY ARCHIVE</p>\n'
+        '        <p class="receipt__title">i ❤ spc</p>\n'
+        f'        <p class="receipt__sub">기록 영수증 · {escape(sub_date)}</p>\n'
+        '        <div class="receipt__rows">\n'
+        f'          <p class="receipt__row"><span>소비자 브랜드</span><b>{summary["brands"]}</b></p>\n'
+        f'          <p class="receipt__row"><span>핵심 계열사</span><b>{summary["subsidiaries"]}</b></p>\n'
+        f'          <p class="receipt__row"><span>오너 일가 지분</span><b>{summary["ownerStake"]}%</b></p>\n'
+        f'          <p class="receipt__row"><span>1심 공판</span><b>{escape(hearings_label)}</b></p>\n'
+        '          <p class="receipt__row receipt__row--accent"><span>적립 포인트</span><b>0 P</b></p>\n'
+        '        </div>\n'
+        '        <p class="receipt__barcode"></p>\n'
+        '        <p class="receipt__foot">본 영수증은 기록용입니다</p>\n'
+        '      </div>\n'
+        '    </aside>'
+    )
+
+
+def build_noscript(data: dict) -> str:
+    meta = data["meta"]
+    summary = data["summary"]
+    overwork = data["incidentExtras"]["overwork"]
+    trials_li = "\n".join(
+        f'        <li>{escape(t["short"])} ({escape(t["charge"])} · {escape(t["court"])} · {escape(t["status"])})</li>'
+        for t in data["trials"]
+    )
+    incidents_li = "\n".join(
+        f'        <li>{escape(i["dateLabel"])} [{escape(i["type"])}] {escape(i["title"])}</li>'
+        for i in data["incidents"]
+    )
+    brands_text = ", ".join(escape(b["name"]) for b in data["brands"])
+
+    return (
+        "<noscript>\n"
+        '  <div class="wrap" style="padding:24px 0">\n'
+        '    <section aria-label="아카이브 정적 요약">\n'
+        f'      <h2>i ❤ spc — SPC그룹 기록 아카이브 ({escape(meta["asOfLabel"])})</h2>\n'
+        f'      <p>핵심 지표: 브랜드 {summary["brands"]}개 · 계열사 {summary["subsidiaries"]}곳 · '
+        f'사법 리스크 {summary["criminalCases"]}건 · 산재 사망 {summary["fatalities"]}명 · '
+        f'오너 일가 지분 {summary["ownerStake"]}%</p>\n'
+        f'      <h3>재판 기록 ({len(data["trials"])}건)</h3>\n'
+        "      <ul>\n"
+        f"{trials_li}\n"
+        "      </ul>\n"
+        f'      <h3>중대재해·사건사고 ({len(data["incidents"])}건 · 과로사 {len(overwork["items"])}건 별도)</h3>\n'
+        "      <ul>\n"
+        f"{incidents_li}\n"
+        "      </ul>\n"
+        f'      <h3>주요 브랜드 ({len(data["brands"])}개)</h3>\n'
+        f"      <p>{brands_text}</p>\n"
+        '      <p>원본 데이터 및 크롤러 안내: <a href="data/spc-data.json">data/spc-data.json</a> · '
+        '<a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a></p>\n'
+        "    </section>\n"
+        "  </div>\n"
+        "</noscript>"
+    )
+
+
+def sync_index_html(data: dict) -> bool:
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    receipt_pattern = re.compile(r'<aside class="hero__receipt" aria-hidden="true">.*?</aside>', re.S)
+    noscript_pattern = re.compile(r"<noscript>.*?</noscript>", re.S)
+
+    assert receipt_pattern.search(html), "index.html missing .hero__receipt block"
+    assert noscript_pattern.search(html), "index.html missing <noscript> block"
+
+    updated = receipt_pattern.sub(lambda _: build_hero_receipt(data), html, count=1)
+    updated = noscript_pattern.sub(lambda _: build_noscript(data), updated, count=1)
+    if updated != html:
+        INDEX_HTML.write_text(updated, encoding="utf-8")
+        print("updated", INDEX_HTML.relative_to(ROOT))
+        return True
+    return False
+
+
 def main() -> int:
     data = json.loads(DATA_JSON.read_text(encoding="utf-8"))
+    sync_index_html(data)
     PUBLIC.mkdir(parents=True, exist_ok=True)
     for name, body in (("sitemap.xml", build_sitemap(data)), ("llms.txt", build_llms(data))):
         path = PUBLIC / name

@@ -27,6 +27,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JS syntax & public asset parity
+        run: |
+          node --check js/app.js
+          cmp -s js/app.js public/js/app.js
+
+      - name: Run data invariant checks
+        run: python3 tools/data_check.py
+
       - name: Run SEO & AEO check
         run: python3 tools/seo_check.py
 

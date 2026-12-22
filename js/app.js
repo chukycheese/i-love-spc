@@ -114,6 +114,7 @@
     if ($('#footer-disclaimer')) $('#footer-disclaimer').textContent = data.meta.disclaimer;
 
     renderStats();
+    renderReceipt();
     renderTicker();
     renderBrandChips();
     renderBrands();
@@ -164,6 +165,27 @@
   }
 
   /* --------------------------------------------------------------- summary */
+  function renderReceipt() {
+    var sub = $('.hero__receipt .receipt__sub');
+    var rows = $('.hero__receipt .receipt__rows');
+    if (!sub || !rows) return;
+    var parts = String(DATA.meta.asOf || '').split('-');
+    var dotDate = parts.length === 3 ? (Number(parts[0]) + '. ' + Number(parts[1]) + '. ' + Number(parts[2]) + '.') : DATA.meta.asOf;
+    sub.textContent = '기록 영수증 · ' + dotDate;
+
+    var unionTrial = DATA.trials.filter(function (t) { return t.id === 'union'; })[0];
+    var hearings = unionTrial && unionTrial.progress && unionTrial.progress.hearings != null
+      ? unionTrial.progress.hearings + '회'
+      : '-';
+
+    rows.innerHTML =
+      '<p class="receipt__row"><span>소비자 브랜드</span><b>' + esc(DATA.summary.brands) + '</b></p>' +
+      '<p class="receipt__row"><span>핵심 계열사</span><b>' + esc(DATA.summary.subsidiaries) + '</b></p>' +
+      '<p class="receipt__row"><span>오너 일가 지분</span><b>' + esc(DATA.summary.ownerStake) + '%</b></p>' +
+      '<p class="receipt__row"><span>1심 공판</span><b>' + esc(hearings) + '</b></p>' +
+      '<p class="receipt__row receipt__row--accent"><span>적립 포인트</span><b>0 P</b></p>';
+  }
+
   function renderStats() {
     var host = $('#stats');
     if (!host) return;
@@ -539,17 +561,30 @@
       sourcesHtml([o.source]);
   }
 
+  function parseAmount(value) {
+    var num = parseInt(String(value || '').replace(/,/g, ''), 10);
+    return isNaN(num) ? 0 : num;
+  }
+
   function renderPledge() {
     var host = $('#pledge');
     if (!host) return;
     var p = DATA.incidentExtras.pledge;
-    var totalPromise = 1000;
+    var totalPromise = (p.items || []).reduce(function (sum, row) {
+      return sum + parseAmount(row.value);
+    }, 0) || 1000;
+    var spentList = p.spent || [];
+    var spentSum = spentList.reduce(function (sum, row) {
+      return sum + parseAmount(row.value);
+    }, 0);
+    var totalLabel = totalPromise.toLocaleString('ko-KR');
+    var spentCountLabel = spentList.length === 3 ? '세' : spentList.length + '개';
 
     host.innerHTML =
       '<p class="pledge__eyebrow">PROMISE · ' + esc(p.date) + '</p>' +
       '<h2 id="pledge-title">' + esc(p.title) + '</h2>' +
       '<p class="pledge__body">' + esc(p.body) + '</p>' +
-      '<div class="pledge__money"><strong>1,000</strong><span>억 원 / 3년</span></div>' +
+      '<div class="pledge__money"><strong>' + esc(totalLabel) + '</strong><span>억 원 / 3년</span></div>' +
       '<dl class="pledge__split">' + p.items.map(function (row) {
         return '<div><dt>' + esc(row.label) + '</dt><dd>' + esc(row.value) + '</dd></div>';
       }).join('') + '</dl>' +
@@ -557,13 +592,14 @@
       '<section><h3>그 뒤에 일어난 일</h3><ul class="pledge__after">' + p.after.map(function (row) {
         return '<li><time>' + esc(row.date) + '</time><span>' + esc(row.text) + '</span></li>';
       }).join('') + '</ul></section>' +
-      '<section><h3>집행 내역 <span style="font-weight:500;color:#8f7d87">(막대는 1,000억 대비)</span></h3>' +
-      '<ul class="pledge__spent">' + p.spent.map(function (row) {
-        var value = parseInt(row.value, 10) || 0;
+      '<section><h3>집행 내역 <span style="font-weight:500;color:#8f7d87">(막대는 ' + esc(totalLabel) + '억 대비)</span></h3>' +
+      '<ul class="pledge__spent">' + spentList.map(function (row) {
+        var value = parseAmount(row.value);
         return '<li><span>' + esc(row.label) + '</span><b>' + esc(row.value) + '</b>' +
-          '<span class="track"><i style="width:' + Math.round(value / totalPromise * 100) + '%"></i></span></li>';
+          '<span class="track"><i style="width:' + Math.min(100, Math.round(value / totalPromise * 100)) + '%"></i></span></li>';
       }).join('') + '</ul>' +
-      '<p class="pledge__hint">' + esc(p.spentNote) + '. 세 항목 합계 562억 원이며, 나머지 집행 내역은 공개 자료에 명시되지 않았습니다.</p></section>' +
+      '<p class="pledge__hint">' + esc(p.spentNote) + '. ' + esc(spentCountLabel) + ' 항목 합계 ' +
+      esc(spentSum.toLocaleString('ko-KR')) + '억 원이며, 나머지 집행 내역은 공개 자료에 명시되지 않았습니다.</p></section>' +
       '</div>' +
       '<blockquote class="pledge__quote">“' + esc(p.quote) + '”<cite>' + esc(p.quoteBy) + '</cite></blockquote>';
   }

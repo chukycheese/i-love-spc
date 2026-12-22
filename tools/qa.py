@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """동작·레이아웃 QA. python3 tools/qa.py (LD_LIBRARY_PATH 필요할 수 있음)"""
+import json
 import pathlib
 import sys
 from urllib.parse import quote
@@ -7,6 +8,7 @@ from urllib.parse import quote
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+DATA = json.loads((ROOT / "data" / "spc-data.json").read_text(encoding="utf-8"))
 URL = (ROOT / "index.html").as_uri()
 WIDTHS = [320, 360, 375, 390, 414, 768, 1024, 1440]
 
@@ -22,7 +24,8 @@ def main() -> int:
         page.goto(URL, wait_until="load")
         page.wait_for_function("document.documentElement.classList.contains('is-ready')")
 
-        if page.inner_text("#as-of-label") != "2026. 11. 12 기준":
+        expected_as_of = DATA["meta"]["asOfLabel"]
+        if page.inner_text("#as-of-label") != expected_as_of:
             problems.append("as-of label duplicated or wrong: " + page.inner_text("#as-of-label"))
 
         # 검색
