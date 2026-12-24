@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 INDEX_HTML = ROOT / "index.html"
 DATA_JSON = ROOT / "data" / "spc-data.json"
 PUBLIC = ROOT / "public"
-SITE = "https://i-love-spc.inkstone.workers.dev"
+SITE = "https://spc.chukycheese.dev"
 
 # 공개 라우트. 이 사이트는 탭 하나짜리 단일 문서라 라우트는 '/' 하나이고,
 # 나머지는 같은 문서의 섹션 앵커다. 앵커는 sitemap에 넣지 않는다.

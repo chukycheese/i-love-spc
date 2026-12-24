@@ -2,6 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "i-love-spc",
   "compatibility_date": "2024-09-23",
+  // 커스텀 도메인 (Cloudflare 계정의 chukycheese.dev 존 필요)
+  "routes": [
+    {
+      "pattern": "spc.chukycheese.dev",
+      "custom_domain": true
+    }
+  ],
+  // 전환 기간에는 workers.dev 주소도 유지 (안정화 후 false 로 전환)
+  "workers_dev": true,
   "assets": {
     "directory": "./public"
   }

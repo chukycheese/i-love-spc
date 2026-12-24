@@ -5,18 +5,18 @@
 > 정리한 비공식·비영리 팩트체크 사이트입니다. SPC그룹과 무관하며, 공소사실은
 > 확정판결 전까지 무죄로 추정됩니다.
 
-- 사이트: https://i-love-spc.inkstone.workers.dev/
-- 사이트맵: https://i-love-spc.inkstone.workers.dev/sitemap.xml
-- 원본 데이터(JSON): https://i-love-spc.inkstone.workers.dev/data/spc-data.json
+- 사이트: https://spc.chukycheese.dev/
+- 사이트맵: https://spc.chukycheese.dev/sitemap.xml
+- 원본 데이터(JSON): https://spc.chukycheese.dev/data/spc-data.json
 - 데이터 기준일: 2026-12-21 (최종 갱신 2026-12-21T18:00:00+09:00)
 - 언어: 한국어 (ko-KR)
 - 성격: 비공식 · 비영리 기록 정리. 각 항목에 출처 링크 표기
 
 ## 페이지
-- [계열사 & 브랜드 맵](https://i-love-spc.inkstone.workers.dev/#brands): 소비자 브랜드 30개, 핵심 계열사 10곳, 상미당홀딩스 지배구조(오너 일가 100%)
-- [재판 기록부](https://i-love-spc.inkstone.workers.dev/#trials): 허영인 회장 관련 사법 리스크 3건 — 노조 탈퇴 강요 1심(진행 중), 밀다원 배임(무죄 확정), 수사정보 유출(형 확정)
-- [중대재해 타임라인](https://i-love-spc.inkstone.workers.dev/#incidents): 2017 불법파견부터 7건의 사고 기록, 과로사 3건, 1,000억 안전투자 이행 점검
-- [팟캐스트 아카이브](https://i-love-spc.inkstone.workers.dev/#podcasts): XSFM 《그것은 알기 싫다》 '좋게된 제빵사' 12편 — 게스트 임종린 (민주노총 화섬식품노조 파리바게뜨지회장)
+- [계열사 & 브랜드 맵](https://spc.chukycheese.dev/#brands): 소비자 브랜드 30개, 핵심 계열사 10곳, 상미당홀딩스 지배구조(오너 일가 100%)
+- [재판 기록부](https://spc.chukycheese.dev/#trials): 허영인 회장 관련 사법 리스크 3건 — 노조 탈퇴 강요 1심(진행 중), 밀다원 배임(무죄 확정), 수사정보 유출(형 확정)
+- [중대재해 타임라인](https://spc.chukycheese.dev/#incidents): 2017 불법파견부터 7건의 사고 기록, 과로사 3건, 1,000억 안전투자 이행 점검
+- [팟캐스트 아카이브](https://spc.chukycheese.dev/#podcasts): XSFM 《그것은 알기 싫다》 '좋게된 제빵사' 12편 — 게스트 임종린 (민주노총 화섬식품노조 파리바게뜨지회장)
 
 ## 담긴 기록
 
@@ -49,10 +49,10 @@
 - 파리바게뜨, 파리크라상, 패션5, 배스킨라빈스, 던킨, 삼립, 샤니, 빚은, 시티델리, 샌드팜, 미각제빵소, 카페스노우, 쉐이크쉑, 라그릴리아, 피그인더가든, 에그슬럿, 퀸즈파크, 베라, 스트리트, 라뜰리에, 그릭슈바인, 파스쿠찌, 잠바주스, 커피앳웍스, 티트라, 해피포인트, 해피오더, SPC GFS, 더월드바인, 스프링클스
 
 ## 데이터
-- [https://i-love-spc.inkstone.workers.dev/data/spc-data.json](https://i-love-spc.inkstone.workers.dev/data/spc-data.json): 위 기록의 원본 JSON (meta·summary·trials·incidents·governance·subsidiaries·brands·podcasts)
-- [https://i-love-spc.inkstone.workers.dev/sitemap.xml](https://i-love-spc.inkstone.workers.dev/sitemap.xml)
-- [https://i-love-spc.inkstone.workers.dev/robots.txt](https://i-love-spc.inkstone.workers.dev/robots.txt)
-- [https://i-love-spc.inkstone.workers.dev/assets/og.png](https://i-love-spc.inkstone.workers.dev/assets/og.png): OG 이미지 (1200×630)
+- [https://spc.chukycheese.dev/data/spc-data.json](https://spc.chukycheese.dev/data/spc-data.json): 위 기록의 원본 JSON (meta·summary·trials·incidents·governance·subsidiaries·brands·podcasts)
+- [https://spc.chukycheese.dev/sitemap.xml](https://spc.chukycheese.dev/sitemap.xml)
+- [https://spc.chukycheese.dev/robots.txt](https://spc.chukycheese.dev/robots.txt)
+- [https://spc.chukycheese.dev/assets/og.png](https://spc.chukycheese.dev/assets/og.png): OG 이미지 (1200×630)
 
 ## 출처
 각 기록의 출처는 데이터의 sources 배열과 페이지 카드 안에 링크로 표기되어 있습니다. 주요 매체: Korea JoongAng Daily, 고용노동부, 녹색경제신문, 뉴스타파, 뉴스토마토, 뉴시스, 법률신문, 아시아타임즈, 연합뉴스, 중앙일보, 포쓰저널, 한겨레.
