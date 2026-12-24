@@ -129,7 +129,7 @@ def html(data: dict) -> str:
   {card(data)}
   <div class="foot">
     <span>SPC그룹과 무관한 비공식 · 비영리 기록 아카이브</span>
-    <span>i-love-spc.inkstone.workers.dev</span>
+    <span>spc.chukycheese.dev</span>
   </div>
 </body></html>"""
 

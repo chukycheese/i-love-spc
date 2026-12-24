@@ -2,7 +2,7 @@
 
 SPC 사건사고, 사법 기록, 계열사 및 팟캐스트 아카이브 웹 애플리케이션입니다. Cloudflare Workers(Assets)로 배포됩니다.
 
-- 사이트: <https://i-love-spc.inkstone.workers.dev/>
+- 사이트: <https://spc.chukycheese.dev/> (워커스 도메인 <https://i-love-spc.inkstone.workers.dev/> 는 전환 기간 병행 제공)
 
 ## 메뉴 구성
 1. **계열사 & 브랜드 맵**: 30개 브랜드 초성 검색 및 2026 상미당홀딩스 지배구조도
@@ -38,7 +38,7 @@ npm run dev
    - `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit 권한 토큰)
    - `CLOUDFLARE_ACCOUNT_ID`
 2. 이후 `main` 브랜치에 푸시하면 데이터·인라인 빌드를 거쳐 자동으로
-   `https://i-love-spc.inkstone.workers.dev/` 에 배포됩니다.
+   `https://spc.chukycheese.dev/` 에 배포됩니다.
    (시크릿이 없으면 배포 단계만 건너뜁니다.)
 
 로컬에서 배포 결과물을 만들려면 `npm run build`를 실행하세요.
